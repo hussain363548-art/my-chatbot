@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEYSA - Powerful Chatbot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0a0e17;
+            --bg2: #111827;
+            --card: #1a2236;
+            --card2: #1e293b;
+            --border: #2a3a55;
+            --fg: #e8edf5;
+            --muted: #8899b4;
+            --accent: #d4a04a;
+            --accent2: #f0c060;
+            --accent-glow: rgba(212, 160, 74, 0.25);
+            --bot-bg: #1a2740;
+            --user-bg: linear-gradient(135deg, #d4a04a, #b8862e);
+            --success: #34d399;
+            --danger: #f87171;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- Islamic Geometric Background --- */
+        .bg-pattern {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bg-pattern::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(ellipse 600px 600px at 20% 20%, rgba(212, 160, 74, 0.06) 0%, transparent 70%),
+                radial-gradient(ellipse 500px 500px at 80% 80%, rgba(212, 160, 74, 0.04) 0%, transparent 70%),
+                radial-gradient(ellipse 400px 400px at 50% 50%, rgba(30, 60, 120, 0.06) 0%, transparent 70%);
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+
+        .bg-pattern::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d4a04a' stroke-width='0.3' opacity='0.08'%3E%3Cpath d='M40 0L80 40L40 80L0 40Z'/%3E%3Cpath d='M40 10L70 40L40 70L10 40Z'/%3E%3Cpath d='M40 20L60 40L40 60L20 40Z'/%3E%3Ccircle cx='40' cy='40' r='15'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 80px 80px;
+            opacity: 0.5;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(-20px, 15px) rotate(1deg); }
+            66% { transform: translate(15px, -10px) rotate(-1deg); }
+        }
+
+        /* --- Floating Particles --- */
+        .particle {
+            position: fixed;
+            width: 3px;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+            animation: particleFloat linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { opacity: 0; transform: translateY(100vh) scale(0); }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.3; }
+            100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+        }
+
+        /* --- Main Container --- */
+        .chat-container {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 900px;
+            width: 100%;
+            height: 100vh;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        /* --- Header --- */
+        .chat-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 24px;
+            background: rgba(26, 34, 54, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .bot-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--accent), #b8862e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 900;
+            color: #0a0e17;
+            position: relative;
+            flex-shrink: 0;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .bot-avatar::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 14px;
+            height: 14px;
+            background: var(--success);
+            border-radius: 50%;
+            border: 2.5px solid var(--card);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.5); }
+            50% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+        }
+
+        .header-info h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--fg);
+            letter-spacing: -0.5px;
+        }
+
+        .header-info h1 span {
+            color: var(--accent);
+        }
+
+        .header-info p {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            margin-right: auto;
+            display: flex;
+            gap: 8px;
+        }
+
+        .header-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--card2);
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-size: 0.9rem;
+        }
+
+        .header-btn:hover {
+            background: var(--accent);
+            color: var(--bg);
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        /* --- Messages Area --- */
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            scroll-behavior: smooth;
+        }
+
+        .messages-area::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .messages-area::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .messages-area::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        /* --- Message Bubbles --- */
+        .message {
+            display: flex;
+            gap: 10px;
+            max-width: 82%;
+            animation: msgIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+
+        @keyframes msgIn {
+            from { opacity: 0; transform: translateY(16px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+        }
+
+        .msg-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .message.bot .msg-avatar {
+            background: linear-gradient(135deg, var(--accent), #b8862e);
+            color: var(--bg);
+        }
+
+        .message.user .msg-avatar {
+            background: var(--card2);
+            color: var(--accent);
+            border: 1px solid var(--border);
+        }
+
+        .msg-content {
+            padding: 14px 18px;
+            border-radius: 18px;
+            line-height: 1.7;
+            font-size: 0.92rem;
+            position: relative;
+        }
+
+        .message.bot .msg-content {
+            background: var(--bot-bg);
+            border: 1px solid var(--border);
+            border-top-left-radius: 4px;
+            color: var(--fg);
+        }
+
+        .message.user .msg-content {
+            background: var(--user-bg);
+            border-top-right-radius: 4px;
+            color: #0a0e17;
+            font-weight: 500;
+        }
+
+        .msg-content strong {
+            color: var(--accent2);
+        }
+
+        .message.user .msg-content strong {
+            color: #1a0e00;
+        }
+
+        .msg-content .verse {
+            display: block;
+            margin: 8px 0;
+            padding: 10px 14px;
+            background: rgba(212, 160, 74, 0.08);
+            border-right: 3px solid var(--accent);
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+            color: var(--accent2);
+        }
+
+        .msg-time {
+            font-size: 0.65rem;
+            color: var(--muted);
+            margin-top: 6px;
+            opacity: 0.7;
+        }
+
+        .message.user .msg-time {
+            text-align: left;
+        }
+
+        /* --- Typing Indicator --- */
+        .typing-indicator {
+            display: flex;
+            gap: 10px;
+            max-width: 82%;
+            align-self: flex-start;
+            animation: msgIn 0.3s ease forwards;
+            opacity: 0;
+        }
+
+        .typing-dots {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 16px 20px;
+            background: var(--bot-bg);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            border-top-left-radius: 4px;
+        }
+
+        .typing-dots span {
+            width: 7px;
+            height: 7px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: bounce 1.4s ease-in-out infinite;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-8px); opacity: 1; }
+        }
+
+        /* --- Quick Suggestions --- */
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 0 20px 12px;
+            flex-shrink: 0;
+        }
+
+        .sug-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--muted);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-family: 'Outfit', sans-serif;
+            white-space: nowrap;
+        }
+
+        .sug-btn:hover {
+            background: var(--accent);
+            color: var(--bg);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        .sug-btn i {
+            margin-left: 5px;
+        }
+
+        /* --- Input Area --- */
+        .input-area {
+            padding: 16px 20px 20px;
+            background: rgba(26, 34, 54, 0.85);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card2);
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 6px 6px 6px 18px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--fg);
+            font-size: 0.95rem;
+            font-family: 'Outfit', sans-serif;
+            padding: 8px 0;
+        }
+
+        .input-wrapper input::placeholder {
+            color: var(--muted);
+            opacity: 0.6;
+        }
+
+        .send-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), #b8862e);
+            color: var(--bg);
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        .send-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* --- Welcome Screen --- */
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+            flex: 1;
+        }
+
+        .welcome-logo {
+            width: 90px;
+            height: 90px;
+            border-radius: 28px;
+            background: linear-gradient(135deg, var(--accent), #8a6420);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--bg);
+            margin-bottom: 20px;
+            box-shadow: 0 8px 40px var(--accent-glow);
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .welcome-screen h2 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--fg), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome-screen p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            max-width: 400px;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .welcome-features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-width: 420px;
+            width: 100%;
+        }
+
+        .feature-card {
+            padding: 16px 14px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--accent);
+            background: rgba(212, 160, 74, 0.06);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .feature-card i {
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .feature-card span {
+            font-size: 0.82rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        /* --- Toast --- */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--card);
+            border: 1px solid var(--accent);
+            color: var(--fg);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            z-index: 999;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 640px) {
+            .chat-header { padding: 14px 16px; }
+            .messages-area { padding: 16px 12px; }
+            .suggestions { padding: 0 12px 8px; }
+            .input-area { padding: 12px 12px 16px; }
+            .message { max-width: 90%; }
+            .welcome-features { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .welcome-screen h2 { font-size: 1.4rem; }
+            .header-actions { display: none; }
+        }
+
+        /* --- Reduced Motion --- */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-pattern"></div>
+
+<!-- Floating Particles -->
+<div id="particles"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<div class="chat-container">
+    <!-- Header -->
+    <header class="chat-header">
+        <div class="bot-avatar">A</div>
+        <div class="header-info">
+            <h1><span>AEYSA</span> Chatbot</h1>
+            <p>Online — Har sawal ka jawab tayyar hai</p>
+        </div>
+        <div class="header-actions">
+            <button class="header-btn" onclick="clearChat()" title="Chat Clear Karein" aria-label="Clear chat">
+                <i class="fas fa-trash-alt"></i>
+            </button>
+            <button class="header-btn" onclick="toggleVoice()" title="Awaz On/Off" aria-label="Toggle voice" id="voiceBtn">
+                <i class="fas fa-volume-up"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Messages -->
+    <main class="messages-area" id="messagesArea">
+        <div class="welcome-screen" id="welcomeScreen">
+            <div class="welcome-logo">A</div>
+            <h2>Assalam o Alaikum!</h2>
+            <p>Main AEYSA hoon — aapka powerful chatbot. Mujhse Islamic knowledge, food recipes, study tips, aur bohat kuch pocho!</p>
+            <div class="welcome-features">
+                <div class="feature-card" onclick="askQuestion('Namaz ka tarika batao')">
+                    <i class="fas fa-mosque"></i>
+                    <span>Islamic Knowledge</span>
+                </div>
+                <div class="feature-card" onclick="askQuestion('Biryani ki recipe batao')">
+                    <i class="fas fa-utensils"></i>
+                    <span>Food Recipes</span>
+                </div>
+                <div class="feature-card" onclick="askQuestion('Maths mein kaise top karein?')">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Study Tips</span>
+                </div>
+                <div class="feature-card" onclick="askQuestion('Tumhara owner kon hai?')">
+                    <i class="fas fa-user-shield"></i>
+                    <span>Owner Info</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Quick Suggestions -->
+    <div class="suggestions" id="suggestions" style="display:none;">
+        <button class="sug-btn" onclick="askQuestion('Quran ki pehli Surah kon si hai?')"><i class="fas fa-book-quran"></i> Quran Ki Pehli Surah</button>
+        <button class="sug-btn" onclick="askQuestion('Chicken karahi banane ka tarika')"><i class="fas fa-drumstick-bite"></i> Chicken Karahi</button>
+        <button class="sug-btn" onclick="askQuestion('CSS kya hai?')"><i class="fas fa-code"></i> CSS Kya Hai?</button>
+        <button class="sug-btn" onclick="askQuestion('Tum kon ho?')"><i class="fas fa-robot"></i> Tum Kon Ho?</button>
+        <button class="sug-btn" onclick="askQuestion('Sehat ke liye kya khayein?')"><i class="fas fa-heart"></i> Sehat Tips</button>
+        <button class="sug-btn" onclick="askQuestion('Namaz ke fawaid batao')"><i class="fas fa-pray"></i> Namaz Ke Fawaid</button>
+    </div>
+
+    <!-- Input -->
+    <footer class="input-area">
+        <div class="input-wrapper">
+            <input type="text" id="userInput" placeholder="Apna sawal yahan likhein..." autocomplete="off" aria-label="Message input" />
+            <button class="send-btn" onclick="sendMessage()" aria-label="Send message">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </footer>
+</div>
+
+<script>
+// ==================== Particles ====================
+(function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 20; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = (8 + Math.random() * 12) + 's';
+        p.style.animationDelay = (Math.random() * 10) + 's';
+        p.style.width = (2 + Math.random() * 3) + 'px';
+        p.style.height = p.style.width;
+        container.appendChild(p);
+    }
+})();
+
+// ==================== State ====================
+let voiceEnabled = true;
+let chatStarted = false;
+const messagesArea = document.getElementById('messagesArea');
+const welcomeScreen = document.getElementById('welcomeScreen');
+const suggestions = document.getElementById('suggestions');
+const userInput = document.getElementById('userInput');
+
+// Enter key se bhejne ka tareeqa
+userInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
+});
+
+// ==================== Core Functions ====================
+function sendMessage() {
+    const text = userInput.value.trim();
+    if (!text) return;
+
+    if (!chatStarted) {
+        chatStarted = true;
+        welcomeScreen.style.display = 'none';
+        suggestions.style.display = 'flex';
+    }
+
+    addMessage(text, 'user');
+    userInput.value = '';
+    showTyping();
+
+    // Thoda delay de kar jawab dikhaye — natural feel
+    const delay = 600 + Math.random() * 800;
+    setTimeout(() => {
+        removeTyping();
+        const response = generateResponse(text);
+        addMessage(response, 'bot');
+        if (voiceEnabled) speak(response);
+    }, delay);
+}
+
+function askQuestion(text) {
+    userInput.value = text;
+    sendMessage();
+}
+
+function addMessage(text, type) {
+    const wrapper = document.createElement('div');
+    wrapper.className = `message ${type}`;
+
+    const now = new Date();
+    const time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+
+    const avatarLabel = type === 'bot' ? 'A' : '<i class="fas fa-user" style="font-size:0.7rem"></i>';
+
+    wrapper.innerHTML = `
+        <div class="msg-avatar">${avatarLabel}</div>
+        <div>
+            <div class="msg-content">${text}</div>
+            <div class="msg-time">${time}</div>
+        </div>
+    `;
+
+    messagesArea.appendChild(wrapper);
+    scrollToBottom();
+}
+
+function showTyping() {
+    const el = document.createElement('div');
+    el.className = 'typing-indicator';
+    el.id = 'typingIndicator';
+    el.innerHTML = `
+        <div class="msg-avatar" style="background:linear-gradient(135deg,var(--accent),#b8862e);color:var(--bg);">A</div>
+        <div class="typing-dots">
+            <span></span><span></span><span></span>
+        </div>
+    `;
+    messagesArea.appendChild(el);
+    scrollToBottom();
+}
+
+function removeTyping() {
+    const el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+}
+
+function scrollToBottom() {
+    requestAnimationFrame(() => {
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+    });
+}
+
+function clearChat() {
+    messagesArea.innerHTML = '';
+    chatStarted = false;
+    messagesArea.appendChild(welcomeScreen);
+    welcomeScreen.style.display = 'flex';
+    suggestions.style.display = 'none';
+    showToast('Chat clear ho gaya!');
+}
+
+function toggleVoice() {
+    voiceEnabled = !voiceEnabled;
+    const icon = voiceEnabled ? 'fa-volume-up' : 'fa-volume-mute';
+    document.querySelector('#voiceBtn i').className = 'fas ' + icon;
+    showToast(voiceEnabled ? 'Awaz ON hai' : 'Awaz OFF hai');
+}
+
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ==================== Speech (Text to Speech) ====================
+function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    // HTML tags hatao
+    const clean = text.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').substring(0, 300);
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = 'ur-PK';
+    utter.rate = 0.95;
+    utter.pitch = 1;
+    window.speechSynthesis.speak(utter);
+}
+
+// ==================== Massive Knowledge Base ====================
+function generateResponse(query) {
+    const q = query.toLowerCase().trim();
+
+    // ===== OWNER QUESTION =====
+    if (q.includes('owner') || q.includes('maker') || q.includes('creator') || q.includes('banane wala') || q.includes('malik') || q.includes('tumharay maalik') || q.includes('who made you') || q.includes('who created you') || q.includes('tum kiska') || q.includes('kis ne banaya') || q.includes('apna owner') || q.includes('tumhara owner') || q.includes('tumhara malik')) {
+        return `<strong>Hussain Ali</strong> mera owner hai! Main AEYSA hoon aur mujhe Hussain Ali ne banaya hai. Woh mere creator aur malik hain. Alhamdulillah, unki mehnat se main aap sab ke sawalon ka jawab de sakta hoon. <span class="verse">"Jis ne kisi cheez ko paida kiya usne uski tafseel bhi ki." — Surah Furqan: 2</span>`;
+    }
+
+    // ===== TUM KON HO =====
+    if (q.includes('tum kon ho') || q.includes('tum kaun ho') || q.includes('who are you') || q.includes('apna naam') || q.includes('tumhara naam') || q.includes('your name') || q.includes('introduce yourself') || q.includes('apna taaruf')) {
+        return `Main <strong>AEYSA</strong> hoon — ek powerful aur strong AI chatbot. Mujhe <strong>Hussain Ali</strong> ne banaya hai. Main aapko Islamic knowledge, food recipes, study tips, general knowledge, aur bohat saari cheezon mein madad kar sakta hoon. Koi bhi sawal poocho, main tayyar hoon!`;
+    }
+
+    // ===== ASSALAM =====
+    if (q.includes('assalam') || q.includes('salam') || q.includes('salaam') || q.includes('hello') || q.includes('hi ') || q === 'hi' || q.includes('hey') || q.includes('kaise ho') || q.includes('how are you')) {
+        const greetings = [
+            `Walaikum Assalam Warahmatullah! Main bilkul theek hoon, Alhamdulillah. Aap kaise hain? Mujhse kuch poochen — Islamic, food, study, kuch bhi!`,
+            `Assalam o Alaikum! Bohat khush aapki baat sun kar. Main AEYSA hoon, Hussain Ali ka banaya hua chatbot. Kya madad chahiye?`,
+            `Walaikum Assalam! Allah ki rehmat ho aap par. Bataiye, kya sawal hai aapka? Main har cheez ka jawab dunga InshaAllah!`
+        ];
+        return greetings[Math.floor(Math.random() * greetings.length)];
+    }
+
+    // ===== SHUKRIYA =====
+    if (q.includes('shukriya') || q.includes('thank') || q.includes('thanks') || q.includes('meherbani') || q.includes('jazakallah') || q.includes('jazak allah')) {
+        const thanks = [
+            `JazakAllah Khair! Aapki meherbani. Agar aur koi sawal ho toh zaroor poochen.`,
+            `Bilkul! Allah aapko khush rakhe. Aur kuch poochna ho toh main yahan hoon.`,
+            `Shukriya aapka! Yeh toh mera farz hai. Hussain Ali ne mujhe aapki madad ke liye banaya hai.`
+        ];
+        return thanks[Math.floor(Math.random() * thanks.length)];
+    }
+
+    // ===== ALLAH =====
+    if (q.includes('allah') && (q.includes('kaun') || q.includes('who is') || q.includes('kya hai') || q.includes('about'))) {
+        return `Allah Ta'ala duniya ka sabse bada aur aala Mabood hai. Woh ek hai, koi shareek nahi. <span class="verse">"Qul Huwallahu Ahad. Allahus Samad. Lam yalid wa lam yoolad. Wa lam yakul-lahu kufuwan ahad." — Surah Ikhlas (108)</span><br><br>Allah Ta'ala Sadiq hai, Wada nibhane wala hai, Rehman aur Rahim hai. Woh har cheez par Qadir hai.`;
+    }
+
+    // ===== NAMAZ =====
+    if (q.includes('namaz') || q.includes('namaj') || q.includes('salah') || q.includes('prayer')) {
+        if (q.includes('tarika') || q.includes('kaise') || q.includes('how') || q.includes('sikhao') || q.includes('padhao')) {
+            return `<strong>Namaz ka Tarika:</strong><br><br>
+<strong>1. Niyyat:</strong> Dil se niyyat karein ke main [Fajr/Zohar/Asr/Maghrib/Isha] ki namaz padh raha hoon.<br><br>
+<strong>2. Takbeer-e-Tahreema:</strong> Allah-o-Akbar keh ke haath bandhein (nafe aur kaan ke beech tak).<br><br>
+<strong>3. Sana:</strong> "Subhanaka Allahumma wa bihamdika wa tabarakasmuka wa ta'ala jadduka wa la ilaha ghairuk."<br><br>
+<strong>4. Ta'awwuz & Tasmiya:</strong> "Aoozu billahi minash shaitaanir rajeem" phir "Bismillahir Rahmanir Raheem."<br><br>
+<strong>5. Surah Fatiha:</strong> "Alhamdu lillahi rabbil aalameen..." (zaroori hai har rakat mein).<br><br>
+<strong>6. Kisi Surah ki Tilawat:</strong> Pehli 2 rakaton mein Fatiha ke baad kisi aur Surah padhein.<br><br>
+<strong>7. Ruku:</strong> Allah-o-Akbar keh ke ruku karein. "Subhana Rabbiyal Azeem" 3 baar.<br><br>
+<strong>8. Qaumah:</strong> "Sami'allahu liman hamidah" phir "Rabbana lakal hamd."<br><br>
+<strong>9. Sajdah:</strong> Allah-o-Akbar keh ke 2 sajdey karein. "Subhana Rabbiyal A'la" 3 baar har sajdey mein.<br><br>
+<strong>10. Tashahhud:</strong> "At-tahiyyatu lillahi was-salawatu wat-tayyibatu..."<br><br>
+<strong>11. Durood:</strong> "Allahumma salli ala Muhammadin wa ala aali Muhammad..."<br><br>
+<strong>12. Dua:</strong> "Allahumma inni zalamtu nafsi zulman kaseeran..." ya koi aur dua.<br><br>
+<strong>13. Salam:</strong> "Assalamu alaikum wa rahmatullah" (daen taraf) phir wapas (baen taraf).<br><br>
+<span class="verse">"Inna salata tanha anil fahsha'i wal munkar." — Surah Ankabut: 45</span>`;
+        }
+        if (q.includes('fawaid') || q.includes('fayde') || q.includes('benefit') || q.includes('kyun')) {
+            return `<strong>Namaz Ke Fawaid:</strong><br><br>
+<strong>1. Rohani Safai:</strong> Namaz dil ko paak karta hai aur gunaahon se bachata hai.<br>
+<strong>2. Sukoon-e-Dil:</strong> Namaz se dil ko itminan milti hai.<br>
+<strong>3. Jannat:</strong> Namaz Jannat ka sabse bara zariya hai.<br>
+<strong>4. Sehat:</strong> Namaz ke different posture (ruku, sajdeh) physical health ke liye behter hain.<br>
+<strong>5. Tawakkul:</strong> Namaz Allah par bharosa mazboot karta hai.<br>
+<strong>6. Discipline:</strong> Waqt par namaz zindagi mein nizam laata hai.<br>
+<strong>7. Maghfirat:</strong> Har namaz ke baad gunaah maaf hote hain.<br><br>
+<span class="verse">"Aqimu salata li dunuqi nahaari." — Surah Ta-Ha: 14 — Namaz ko nahaar ke daur mein qayam karo.</span>`;
+        }
+        return `Namaz Islam ki sabse ahem ibadat hai — Islam ki 5 bunyaadon mein se ek. Rozana 5 waqt farz hai: <strong>Fajr, Zohar, Asr, Maghrib, Isha</strong>. Namaz Allah ke qurb ke liye hai aur qayamat ke din pehli cheez poochi jayegi. Kya aap namaz ka tarika janna chahte hain ya fawaid?`;
+    }
+
+    // ===== QURAN =====
+    if (q.includes('quran') || q.includes('quraan') || q.includes('kuran')) {
+        if (q.includes('pehli surah') || q.includes('first surah') || q.includes('1st surah')) {
+            return `Quran Pak ki pehli Surah <strong>Surah Al-Fatiha</strong> hai, jo Surah number 1 hai. Isay "Ummul Quran" bhi kehte hain — Quran ki maa. 7 ayaat hain aur har namaz mein zaroori hai padhna.<br><br><span class="verse">"Alhamdu lillahi rabbil aalameen. Ar-Rahmanir Raheem. Maaliki yaumid-deen. Iyyaka na'budu wa iyyaka nasta'een. Ihdinas-siratal mustaqeem. Siratal-lazeena an'amta alayhim, ghayril-maghdoobi alayhim walad-daaalleen." — Surah Fatiha</span>`;
+        }
+        if (q.includes(' sabse lambi') || q.includes('longest') || q.includes('badi surah')) {
+            return `Quran Pak ki sabse lambi Surah <strong>Surah Al-Baqarah</strong> hai — Surah number 2, jismein 286 ayaat hain. Yeh Madani Surah hai. Is mein Ahkaam, Qissay, aur bohat se mauzooaat hain.`;
+        }
+        if (q.includes('kitni surah') || q.includes('how many surah') || q.includes('total surah')) {
+            return `Quran Pak mein kul <strong>114 Surah</strong> hain, <strong>6666 Ayaat</strong> (kisi riwayat ke mutabiq), <strong>30 Para</strong>, aur <strong>7 Manazil</strong> hain. Pehli Surah Fatiha hai aur aakhri Surah Naas hai.`;
+        }
+        return `Quran Pak Allah Ta'ala ka kalaam hai — Hazrat Muhammad (SAWW) par 23 saalon mein wahi kiye gaye. 114 Surah, 30 Para hain. Yeh aakhri aur final kitab hai jo kabhi change nahi hogi.<span class="verse">"Inna nahnu nazzalnaz-zikra wa inna lahu la-hafizoon." — Surah Hijr: 9 — Hum ne zikra (Quran) utara hai aur Hum hi is ka muhafiz hain.</span>`;
+    }
+
+    // ===== HADITH =====
+    if (q.includes('hadith') || q.includes('hadees')) {
+        if (q.includes('fazilat') || q.includes('ahmiyat') || q.includes('importance')) {
+            return `<strong>Hadith Ki Ahmiyat:</strong><br><br>
+Hadith Rasoolullah (SAWW) ki aqaal aur aamaal hain. Quran ke sath Hadith samajhne zaroori hai kyunki Quran mein ahkaam ka zikr kabhi kabhi mukhtasar hota hai, Hadith mein tafseel milti hai.<br><br>
+<strong>Hadith ki categories:</strong><br>
+• <strong>Sahih:</strong> Sahi aur authentic<br>
+• <strong>Hasan:</strong> Kuch kam strong lekin qabool<br>
+• <strong>Da'if:</strong> Kamzoor — amal ke liye naheen<br><br>
+<span class="verse">"Man khasalana hadithan yu'radu anni fa faraddahu ilayy sama'an wa basaratan fa huwa aqrabukum minni yawmal qiyaamah." — Hadith (Bukhari & Muslim)</span>`;
+        }
+        return `Hadith Rasoolullah (SAWW) ki baatein aur aamaal hain jo Sahaba (RA) ne suni aur zahir ki. Hadith ki kutub mein <strong>Bukhari Sharif</strong> sabse zayada sahi hai, phir <strong>Muslim Sharif</strong>. Kya hadith ki koi specific baat janna chahte hain?`;
+    }
+
+    // ===== ROZA / FASTING =====
+    if (q.includes('roza') || q.includes('fasting') || q.includes('sehri') || q.includes('iftar')) {
+        return `<strong>Roza (Saum) Islam Ki 5 Bunyaadon Mein Se Ek Hai:</strong><br><br>
+• Ramzan mein roza farz hai<br>
+• Sehri ke waqt niyyat karein (dil se)<br>
+• Iftar ke waqt "Allahumma laka sumtu wa ala rizqika aftartu" parhein<br>
+• Sehri ke waqt azan se pehle khaana kha lein<br>
+• Iftar jaldi karein — Sunnat hai<br>
+• Roze mein jhooth, gheebat, larai se bachein<br><br>
+<span class="verse">"Ya ayyuhal-lazeena aamanu kutiba alaikumus-siyamu kama kutiba 'alal-lazeena min qablikum la'allakum tattaqoon." — Surah Baqarah: 183</span>`;
+    }
+
+    // ===== ZAKAT =====
+    if (q.includes('zakat') || q.includes('zakaat') || q.includes('sadqa')) {
+        return `<strong>Zakat:</strong><br>
+Zakat Islam ki 5 bunyaadon mein se ek hai — maal ki ek hissa jo gareebon ko di jaati hai.<br><br>
+• <strong>Nisab:</strong> 7.5 tola gold ya 52.5 tola silver ke barabar maal ho<br>
+• <strong>Qadr:</strong> 2.5% (1/40 hissa) saalana<br>
+• <strong>Maslak:</strong> Gold, silver, cash, trade goods, livestock, sab par zakat hai<br>
+• <strong>Mustahiqeen:</strong> Gareeb, masakeen, aamileen, qarzdaar, fi sabilillah, ibn-e-sabeel<br><br>
+<span class="verse">"Khuz min amwalihim sadaqatan tatahhiruhum wa tuzakkeehim biha." — Surah Taubah: 103</span>`;
+    }
+
+    // ===== HAJJ =====
+    if (q.includes('hajj') || q.includes('umrah')) {
+        return `<strong>Hajj:</strong><br>
+Hajj Islam ki 5 bunyaadon mein se ek hai — sirf wo kare jo maal aur jism se qadir ho.<br><br>
+• <strong>Arkaan:</strong> Ihram, Tawaf-e-Kaaba, Sa'ee (Safa-Marwa), Wuquf-e-Arafat, Rami (stoning), Qurbani, Halq/Taqseer<br>
+• <strong>Waqfa Arafat</strong> sabse zaroori rukn hai — bina iske hajj naheen hota<br>
+• <strong>Umrah</strong> chhota hajj hai — Ihram, Tawaf, Sa'ee, Halq<br><br>
+<span class="verse">"Wal-lahhu 'alal-naasi hijjul-baiti manistata'a ilayhi sabeela." — Surah Aal-e-Imran: 97</span>`;
+    }
+
+    // ===== JANAZA =====
+    if (q.includes('janaza') || q.includes('janazah') || q.includes('mafia') || q.includes('kafan') || q.includes('daphna')) {
+        return `<strong>Janaza Ki Ahkaam:</strong><br><br>
+<strong>1. Ghusl:</strong> Mayyat ko ghusl diya jaata hai — 3 baar (khusoosi se zayada naheen)<br>
+<strong>2. Kafan:</strong> Mard ke liye 3 kapaaz, aurat ke liye 5 kapaaz<br>
+<strong>3. Namaz-e-Janaza:</strong> 4 Takbeer — Sana, Durood, Dua-e-Mayyat, Salam<br>
+<strong>4. Dafan:</strong> Qibla ki taraf rakh kar dafnaaya jaata hai<br>
+<strong>5. Talqeen:</strong> Qabar ke baad talqeen di jaati hai<br><br>
+Mayyat ke liye dosti ka sabse behtareen amal namaz padhna aur dua karna hai.`;
+    }
+
+    // ===== TOBAH =====
+    if (q.includes('tobah') || q.includes('tauba') || q.includes('repent') || q.includes('maaf') || q.includes('gunah') || q.includes('sins')) {
+        return `<strong>Tobah Ka Tariqa:</strong><br><br>
+1. <strong>Gunaah ko pehchaanein</strong> — konsa gunaah kiya hai<br>
+2. <strong>Allah se maafi maangein</strong> — dil se, ro rahe ho toh aur behter<br>
+3. <strong>Namaz padhein</strong> — khaas kar Tahajjud<br>
+4. <strong>Sadqa dein</strong><br>
+5. <strong>Gunaah wapas na karein</strong> — yeh sabse zaroori hai<br><br>
+<span class="verse">"Ya ibadiyal-lazeena asrafoo 'ala anfusihim, la taqnatu min rahmatillah. Innallaha yaghfiruz-zunuba jamee'a. Innahu huwal ghafoorur raheem." — Surah Zumar: 53</span><br><br>Allah Ta'ala sabse zayada maaf karne wala hai. Jis waqt bhi tobah karein, Allah qabool karein!`;
+    }
+
+    // ===== JANNAT / DOZAKH =====
+    if (q.includes('jannat') || q.includes('paradise') || q.includes('behisht')) {
+        return `<strong>Jannat:</strong><br><br>
+Jannat wo jagah hai jahan koi takleef naheen, koi gham naheen, sirf sukh aur khushi hai.<br><br>
+• <strong>Jannat ke darwaze:</strong> 8 darwaze hain<br>
+• <strong>Aaliya darjaat:</strong> Jannat-ul-Firdaus sabse aala hai<br>
+• <strong>Naimatein:</strong> Wo naimatein hain jo kisi aankh ne dekhi naheen, kisi kaan ne suni naheen, kisi dil mein khayal bhi naheen aaya<br>
+• <strong>Hasrat naheen:</strong> Jannat mein kisi cheez ki hasrat naheen hogi<br><br>
+<span class="verse">"Ta'ibeen 'abideen hamideen sa'ihreen raki'eena sajideen amiruna bil-ma'roofi nahauna 'anil munkar wa haafizuna li-hudoodillah." — Surah Taubah: 112</span>`;
+    }
+
+    if (q.includes('dozakh') || q.includes('jahannam') || q.includes('hell') || q.includes('naarak')) {
+        return `<strong>Jahannam:</strong><br><br>
+Jahannam azaab ki aakhri jagah hai — jo log kufri, shirk, aur gunaahon par amal karte hain un ka muaamla yahan hoga.<br><br>
+• <strong>7 darwaze</strong> hain<br>
+• <strong>Aag 70 baar zayada garam</strong> hai duniya ki aag se<br>
+• <strong>Rukaawat naheen</strong> — aag hamesha bolti hai "kya aur log aayein?"<br>
+• <strong>Momin bhi</strong> agar gunaahgar ho toh kuch waqt aag mein hoga phir nikaala jaayega<br><br>
+<span class="verse">"Qutilal-insanu ma akfarah — insan kitna kafir hai!" — Surah Abasa: 17</span><br><br>Allah hum sab ko Jahannam se bachaye, Aameen!`;
+    }
+
+    // ===== SURAH SPECIFIC =====
+    if (q.includes('surah fatiha') || q.includes('fatiha')) {
+        return `<strong>Surah Al-Fatiha</strong> — Quran ki pehli Surah, "Ummul Quran" ke naam se mashhoor.<br><br>
+<span class="verse">"Alhamdu lillahi rabbil aalameen. Ar-Rahmanir Raheem. Maaliki yaumid-deen. Iyyaka na'budu wa iyyaka nasta'een. Ihdinas-siratal mustaqeem. Siratal-lazeena an'amta alayhim, ghayril-maghdoobi alayhim walad-daaalleen. Aameen."</span><br><br>
+• 7 Ayaat, Makki Surah<br>
+• Har namaz mein zaroori padhna<br>
+• "Ash-Shifa" (shifa) ke naam se bhi mashhoor<br>
+• Is mein Allah ki hamd, raza maangna, aur seedhi raah ki dua hai`;
+    }
+
+    if (q.includes('surah yaseen') || q.includes('yaseen') || q.includes('yasin')) {
+        return `<strong>Surah Yaseen</strong> — Quran ki dil wali Surah (Qalbul Quran).<br><br>
+• Surah number 36, Makki Surah<br>
+• 83 Ayaat<br>
+• Rozana parhna mustahabb hai<br>
+• Maut ke waqt parhne ka amal hai<br>
+• Mushkilein aasaan hoti hain<br><br>
+<span class="verse">"Yaseen. Wal-qur'anil-hakeem. Innaka laminal-mursaleen. 'Ala siratin-mustaqeem."</span>`;
+    }
+
+    if (q.includes('surah rahman') || q.includes('ar rehman') || q.includes('ar-rahman')) {
+        return `<strong>Surah Ar-Rahman</strong> — "Naimat ki Surah".<br><br>
+• Surah number 55, Madani Surah<br>
+• 78 Ayaat<br>
+• "Fa-bi-ayyi ala'i rabbikuma tukazziban" — 31 baar aaya<br>
+• Jannat ke nazare, naimatein bayan ki gayi<br><br>
+<span class="verse">"Ar-Rahman. 'Allamal-qur'an. Khalaqal-insaan. 'Allamahul-bayaan."</span>`;
+    }
+
+    if (q.includes('surah mulk') || q.includes('mulk')) {
+        return `<strong>Surah Al-Mulk</strong> — Qabar ki azaab se bachne wali Surah.<br><br>
+• Surah number 67, Makki Surah<br>
+• 30 Ayaat<br>
+• Rozana raat ko parhna Sunnat hai<br>
+• Rasoolullah (SAWW) ne kaha: "Jo rozana Surah Mulk parhega, qabar ka azaab us se door hoga."<br><br>
+<span class="verse">"Tabaarakal-laze bi-yadihil mulku wa huwa 'ala kulli shai-in qadeer."</span>`;
+    }
+
+    if (q.includes('surah ikhlas') || q.includes('ikhlas')) {
+        return `<strong>Surah Al-Ikhlas</strong> — Tawheed ki Surah.<br><br>
+<span class="verse">"Qul huwallahu ahad. Allahus-samad. Lam yalid wa lam yoolad. Wa lam yakul-lahu kufuwan ahad."</span><br><br>
+• Surah number 112, Makki<br>
+• 4 Ayaat<br>
+• 1/3 Quran ke barabar sawab<br>
+• Shirk se bachne ke liye behtareen Surah`;
+    }
+
+    if (q.includes('surah waqi') || q.includes('surah al-waqia') || q.includes('waqia')) {
+        return `<strong>Surah Al-Waqiah</strong> — Ghurbat door karne wali Surah.<br><br>
+• Surah number 56, Makki Surah<br>
+• 96 Ayaat<br>
+• Rozana raat ko parhna ghurbat se bachata hai<br>
+• 3 qisam ke logon ka zikr: Muqarrabeen, Ashaab-e-Yameen, Ashaab-e-Shimaal<br><br>
+<span class="verse">"Iza waqa'atil-waqi'ah. La raiba feeha. Nahfatatun 'azeezah."</span>`;
+    }
+
+    // ===== KAABA =====
+    if (q.includes('kaaba') || q.includes('khana kaba') || q.includes('kaba')) {
+        return `<strong>Kaaba Sharif:</strong><br><br>
+Kaaba Allah ka ghar hai — Masjid-ul-Haram, Makkah, Saudi Arabia mein waqay hai.<br><br>
+• Hazrat Ibrahim (AS) aur Hazrat Ismail (AS) ne banaya<br>
+• Baitullah ke naam se mashhoor<br>
+• Musalmaan is ki taraf face kar ke namaz padhte hain (Qibla)<br>
+• Tawaf Kaaba ke 7 chakkar lagana<br>
+• Hajj aur Umrah ka markaz<br><br>
+<span class="verse">"Inna awwala baitin wudi'a lin-naasi lal-laze bi-bakkata mubaarakan wa hudan lil-'aalameen." — Surah Aal-e-Imran: 96</span>`;
+    }
+
+    // ===== WAZU / WUDHU =====
+    if (q.includes('wazu') || q.includes('wudhu') || q.includes('wazo') || q.includes('odhu')) {
+        return `<strong>Wazu Ka Tarika (Faraiz):</strong><br><br>
+<strong>1. Niyyat</strong> — dil se karein<br>
+<strong>2. Chehra</strong> — naak se balon tak, kaano se kaan tak, 3 baar<br>
+<strong>3. Haath</strong> — ungliyon ke nikhon tak, haathon tak, 3 baar<br>
+<strong>4. Masah</strong> — sir ka 1/4 hissa (peshani se top tak), haathon ki ungliyon se<br>
+<strong>5. Paon</strong> — ungliyon ke nikhon tak, 3 baar<br><br>
+<strong>Sunnaten:</strong> Bismillah kahna, madhni (khali paney mein) marna, ungliyon ke beech masah karna, tarteeb (order) rakhna, wazu ko dabana.<br><br>
+<span class="verse">"Ya ayyuhal-lazeena aamanoo iza qumtum ilas-salati faghsiloo wujoohakum wa aydiyakum ilal maraafeq." — Surah Ma'idah: 6</span>`;
+    }
+
+    // ===== ISTIKHARA =====
+    if (q.includes('istikhar') || q.includes('istikhaara') || q.includes('kismat')) {
+        return `<strong>Salat-ul-Istikhara:</strong><br><br>
+Jab kisi faisla mein mushkil ho toh 2 rakat namaz padhein aur yeh dua parhein:<br><br>
+<span class="verse">"Allahumma inni astakheeruka bi-'ilmika wa astaqdiruka bi-qudratika wa as'aluka min fadlikal-'azeem. Fa-innaka taqdiru wa la aqdiru wa ta'lamu wa la a'lamu wa anta 'allaamul-ghuyoob. Allahumma in kunta ta'lamu anna hadhal-amra khairun lee fi deeni wa ma'aashi wa 'aaqibati amri faqdurhu lee wa yassirhu lee thumma barik lee feeh. Wa in kunta ta'lamu annahu sharrun lee fi deeni wa ma'aashi wa 'aaqibati amri fasrifhu 'annee wasrifnee 'anhu waqdurliyal-khayra haythu kana thumma radini bihi."</span><br><br>
+• 7 baar tak parh sakte hain<br>
+• Dil mein jo jhukao aaye wo sahi hai<br>
+• Kisi ko sapna batane ki zaroorat naheen`;
+    }
+
+    // ===== DUA SPECIFIC =====
+    if (q.includes('dua') || q.includes('duaa')) {
+        if (q.includes('soj') || q.includes('neend') || q.includes('sleep') || q.includes('sonay')) {
+            return `<strong>Sojne Ki Dua:</strong><br><span class="verse">"Allahumma bismika amutu wa ahya."</span><br><br><strong>Jagne Ki Dua:</strong><br><span class="verse">"Alhamdu lillahil-laze ahyana ba'da ma amatana wa ilayhin-nushoor."</span><br><br>Sojne se pehle Ayat-ul-Kursi parhna behter hai — Raat bhar shaitaan door rehta hai.`;
+        }
+        if (q.includes('khaane') || q.includes('khana') || q.includes('food') || q.includes('eat')) {
+            return `<strong>Khana Khane Se Pehle:</strong><br><span class="verse">"Bismillahi wa 'ala barakatillah."</span><br><br><strong>Khane Ke Baad:</strong><br><span class="verse">"Alhamdu lillahil-laze at'amana wa saqana wa ja'alana muslimeen."</span><br><br>Dastarkhwan par haath pehle rakhna Sunnat hai. Bismillah na parhne se shaitaan saath khaata hai.`;
+        }
+        return `<strong>Duaen Islamic Zindagi Ka Zaroori Hissa Hain:</strong><br><br>
+• Har kaam Bismillah se shuru karein<br>
+• Subah sham <strong>Ayat-ul-Kursi</strong> parhein<br>
+• Ghar se nikalte waqt dua parhein<br>
+• Khaane ke pehle aur baad dua parhein<br>
+• Mushkil mein <strong>"Ya Allah, Ya Rahman, Ya Raheem"</strong> parhein<br>
+• Rozana <strong>Surah Mulk</strong> raat ko parhein<br><br>
+<span class="verse">"Ud'oo rab-bakum tadar-ra'fa." — Surah A'raf: 55 — Apne Rab ko pukaro nijaat ke liye.</span>`;
+    }
+
+    // ===== AYAT-UL-KURSI =====
+    if (q.includes('ayat ul kursi') || q.includes('ayatul kursi') || q.includes('kursi')) {
+        return `<strong>Ayat-ul-Kursi:</strong><br><br>
+<span class="verse">"Allahu la ilaha illa huwal-hayyul-qayyoom. La ta'khuzuhoo sinatun wa la naum. Lahoo ma fis-samawati wa ma fil-ard. Man zhal-laze yashfa'u 'indahoo illa bi-iznih. Ya'lamu ma bayna aydeehim wa ma khalfahum, wa la yuheetoona bishai'im-min 'ilmihi illa bima sha'a. Wasi'a kursiyyuhus-samawati wal-ard, wa la ya'ooduhoo hifzuhuma wa huwal-aliyyul-azeem."</span><br><br>
+• Surah Baqarah, Aayat 255<br>
+• Quran ki sabse azeem aayat hai<br>
+• Parhne se shaitaan door bhaagta hai<br>
+• Ghar mein parhne se ghar safe rehta hai`;
+    }
+
+    // ===== SHIRK =====
+    if (q.includes('shirk') || q.includes('shirkiya')) {
+        return `<strong>Shirk:</strong><br><br>
+Shirk Allah ke sath kisi ko shareek banana — sabse bada gunaah hai jo maaf naheen hota.<br><br>
+<strong>Qisam:</strong><br>
+• <strong>Shirk-e-Akbar:</strong> Allah ke sath kisi ko ibadat mein shareek karna (but parhna, peer ko maanna etc.)<br>
+• <strong>Shirk-e-Asghar:</strong> Riya karna — dikhawa ke liye ibadat karna<br>
+• <strong>Shirk-e-Khafi:</strong> Kisi cheez ko waisa maanna jaise sirf Allah ho sakta hai<br><br>
+<span class="verse">"Innallaha la yaghfiru an yushraka bihi wa yaghfiru ma duna dhalika liman yashaa." — Surah Nisa: 48</span>`;
+    }
+
+    // ===== FOOD / RECIPES =====
+    if (q.includes('biryani') || q.includes('biriyani')) {
+        return `<strong>Chicken Biryani Recipe:</strong><br><br>
+<strong>Samosag:</strong><br>
+• Chicken 1 kg (bone pieces)<br>
+• Basmati chawal 500g (30 min phekay hue)<br>
+• Pyaaz 4 (barik katay hue)<br>
+• Tomatar 3 (paste)<br>
+• Dahi 1 cup<br>
+• Adrak-lehsan paste 2 tbsp<br>
+• Sabut garam masala, laal mirch, haldi, dhaniya powder, namak<br>
+• Kewra water, zarda rang<br>
+• Hari mirch, hari dhaniya<br><br>
+<strong>Tariqa:</strong><br>
+1. Chicken mein dahi, paste, sab masaley mila ke 30 min marinate karein<br>
+2. Oil mein pyaaz bhunein (golden brown)<br>
+3. Chicken add karein, bhunein 15 min<br>
+4. Tomatar paste dalein, pani dalein, dum pe 10 min<br>
+5. Chawal ubalein (90% khazein, thode kache rehne dein)<br>
+6. Chicken ke upar chawal dalen, kewra, zarda, hari mirch<br>
+7. Dum 15-20 min (khaali tawa neeche rakhein)<br>
+8. Mix karein aur serve karein! <strong>Enjoy!</strong>`;
+    }
+
+    if (q.includes('karahi') || q.includes('karhai')) {
+        return `<strong>Chicken Karahi Recipe:</strong><br><br>
+<strong>Samosag:</strong><br>
+• Chicken 1 kg (small pieces)<br>
+• Tomatar 6-8 (kata hue)<br>
+• Adrak-lehsan 3 tbsp (julienne)<br>
+• Hari mirch 6-8<br>
+• Sabut lal mirch 8-10, kali mirch, dhaniya sabut<br>
+• Namak, oil/ghee<br>
+• Hari dhaniya, podina (garnish)<br><br>
+<strong>Tariqa:</strong><br>
+1. Karahi mein oil/ghee garam karein<br>
+2. Chicken dalen, bhunein 10 min (pani na dalein)<br>
+3. Tomatar dalein, bhunein jab khushk ho jayein<br>
+4. Sabut masaley dalein, adrak-lehsan dalein<br>
+5. Dhak kein, 5 min pakaayein<br>
+6. Hari mirch dalein, 2 min<br>
+7. Hari dhaniya aur podina se garnish karein<br>
+8. Roti ya naan ke saath serve karein!`;
+    }
+
+    if (q.includes('pulao') || q.includes('pulav')) {
+        return `<strong>Chicken Yakhni Pulao:</strong><br><br>
+<strong>Samosag:</strong><br>
+• Chicken 750g<br>
+• Basmati chawal 500g<br>
+• Pyaaz 2, tamatar 2<br>
+• Adrak-lehsan paste<br>
+• Sabut garam masala (laung, daarcheeni, elachi, tej patta)<br>
+• Dahi 2 tbsp<br>
+• Namak, lal mirch<br><br>
+<strong>Tariqa:</strong><br>
+1. Chicken aur masaley se yakhni banayein (stock)<br>
+2. Yakhni chhan lein, chicken alag rakhein<br>
+3. Oil mein pyaaz bhunein, tamatar, dahi, masaley dalein<br>
+4. Chicken wapas dalein, thoda bhunein<br>
+5. Chawal (phekay hue) dalein, yakhni dalein (2:1 ratio)<br>
+6. Dum pe pakaayein jab chawal khazein ho jayein<br>
+7. Garnish aur serve!`;
+    }
+
+    if (q.includes('chapati') || q.includes('roti') || q.includes('paratha')) {
+        return `<strong>Roti/Chapati Banana:</strong><br><br>
+• Aata 2 cup<br>
+• Pani zaroorat ke mutabiq<br>
+• Namak thoda<br><br>
+<strong>Tariqa:</strong><br>
+1. Aata mein namak mila ke gundh banayein (medium soft — na zayada hard na zayada soft)<br>
+2. 15-20 min rest dein (cover kar ke)<br>
+3. Loal tondi bana lein<br>
+4. Belan se patla lein (medium thickness)<br>
+5. Tawa garam karein, roti rakhein<br>
+6. Jab upar bubbles aayein, palat dein<br>
+7. Dono taraf se aag lagein<br>
+8. Garam garam serve karein!<br><br>
+<strong>Paratha:</strong> Aata mein ghee/oil mila lein, layer dalein, bel lein, tawe pe ghee se fry karein.`;
+    }
+
+    if (q.includes('chai') || q.includes('tea') || q.includes('doodh pati')) {
+        return `<strong>Doodh Patti Chai Recipe:</strong><br><br>
+• Doodh 2 cup<br>
+• Pani 1 cup<br>
+• Chai patti 2 tbsp<br>
+• Cheeni zaroorat ke mutabiq<br>
+• Ilaichi 2 (crushed)<br><br>
+<strong>Tariqa:</strong><br>
+1. Pani aur doodh ek saath ubalein<br>
+2. Jab ubal aaye toh chai patti aur ilaichi dalein<br>
+3. Medium aag pe 5-7 min pakaayein<br>
+4. Cheeni dalein, 2 min aur ubalein<br>
+5. Chhan lein, cup mein serve karein<br><br>
+<strong>Tip:</strong> Kadak chai ke liye zayada pakaayein. Kesar ya zafran daal ke special bana sakte hain!`;
+    }
+
+    if (q.includes('halwa') || q.includes('suiian') || q.includes('suji')) {
+        return `<strong>Suji Ka Halwa:</strong><br><br>
+• Suji 1 cup<br>
+• Ghee 1/2 cup<br>
+• Cheeni 3/4 cup<br>
+• Doodh 2 cup<br>
+• Kaju, badam (garnish)<br>
+• Ilaichi powder<br><br>
+<strong>Tariqa:</strong><br>
+1. Ghee mein suji bhunein (halka golden, aag kam rakhein)<br>
+2. Doodh dalein, halka pakaayein<br>
+3. Cheeni dalein, gudgud hone dein<br>
+4. Halwa gahak ho jab tak pakaayein (alag nikal ne wala)<br>
+5. Ilaichi powder, dry fruits dalein<br>
+6. Serve karein!`;
+    }
+
+    if (q.includes('pizza') || q.includes('piza')) {
+        return `<strong>Homemade Pizza Recipe:</strong><br><br>
+<strong>Dough:</strong> Maida 2 cup, yeast 1 tsp, pani 3/4 cup, namak, cheeni 1 tsp, oil 2 tbsp<br>
+<strong>Sauce:</strong> Tomatar paste, oregano, lal mirch, namak<br>
+<strong>Topping:</strong> Cheese mozzarella, chicken tikka, shimla mirch, pyaaz, olives, mushroom<br><br>
+<strong>Tariqa:</strong><br>
+1. Dough banayein — yeast pani mein activate karein, maida mein mila ke 1 ghanta rise dein<br>
+2. Sauce banayein — sab cheezein bhunein<br>
+3. Dough bel lein, sauce lagayein<br>
+4. Cheese aur toppings dalein<br>
+5. Oven 220°C mein 12-15 min (ya tawe pe dhak ke)<br>
+6. Enjoy!`;
+    }
+
+    if (q.includes('butter chicken') || q.includes('murgh makhni')) {
+        return `<strong>Butter Chicken Recipe:</strong><br><br>
+• Chicken 500g (tandoori ya grilled)<br>
+• Doodh/cream 1 cup<br>
+• Tamatar puree 1 cup<br>
+• Butter 3 tbsp<br>
+• Adrak-lehsan paste, kasoori methi, garam masala<br>
+• Namak, lal mirch, cheeni thodi<br><br>
+<strong>Tariqa:</strong><br>
+1. Chicken ko tandoori masalein mein marinate ke, grill karein<br>
+2. Butter mein adrak-lehsan bhunein<br>
+3. Tamatar puree dalein, bhunein 10 min<br>
+4. Masaley dalein<br>
+5. Cream aur butter dalein<br>
+6. Chicken pieces dalein, 5 min simmer<br>
+7. Kasoori methi dalein<br>
+8. Naan ya rice ke saath serve!`;
+    }
+
+    if (q.includes('khana') || q.includes('food') || q.includes('recipe') || q.includes('cooking') || q.includes('banana') || q.includes('pakana')) {
+        return `Main bohat saari recipes bata sakta hoon! Yeh kuch mashhoor hain:<br><br>
+• <strong>Chicken Biryani</strong> — "biryani ki recipe batao" likhein<br>
+• <strong>Chicken Karahi</strong> — "karahi banane ka tarika" likhein<br>
+• <strong>Pulao</strong> — "pulao banayein" likhein<br>
+• <strong>Butter Chicken</strong> — "butter chicken recipe" likhein<br>
+• <strong>Pizza</strong> — "pizza banayein" likhein<br>
+• <strong>Chai</strong> — "chai banane ka tarika" likhein<br>
+• <strong>Halwa</strong> — "halwa recipe" likhein<br>
+• <strong>Roti/Paratha</strong> — "roti banana sikhaao" likhein<br><br>
+Konsi recipe chahiye? Poochein!`;
+    }
+
+    // ===== SEHAT / HEALTH =====
+    if (q.includes('sehat') || q.includes('health') || q.includes('healthy') || q.includes('fitness') || q.includes('exercise') || q.includes('gym')) {
+        return `<strong>Sehat Ke Liye Zaroori Tips:</strong><br><br>
+<strong>Khaana:</strong><br>
+• Rozana subah paani piyein (khali pet)<br>
+• Sabziyan, phal zaroori khaayein<br>
+• Fried aur sugar cheezein kam karein<br>
+• Protein (anda, daal, chicken) zaroori hai<br>
+• Pani 8-10 glass rozana<br><br>
+<strong>Exercise:</strong><br>
+• Rozana 30 min walk ya exercise<br>
+• Cardio heart ke liye behter<br>
+• Strength training muscles ke liye<br>
+• Stretching flexibility ke liye<br><br>
+<strong>Nind:</strong><br>
+• 7-8 ghante ki nind zaroori hai<br>
+• 10pm se pehle sona behter<br>
+• Mobile phone se pehle sona chhod dein<br><br>
+<span class="verse">"Kulu wa ashrabu wa la tusrifu." — Quran se ishaara — Khaao piyo par israf na karo.</span>`;
+    }
+
+    // ===== STUDY TIPS =====
+    if (q.includes('study') || q.includes('parhai') || q.includes('padhai') || q.includes('exam') || q.includes('test') || q.includes('top') || q.includes('marks') || q.includes('nisaab') || q.includes('syllabus') || q.includes('paper')) {
+        if (q.includes('math') || q.includes('maths') || q.includes('riyazi')) {
+            return `<strong>Maths Mein Top Karne Ke Tips:</strong><br><br>
+1. <strong>Concept clear karein</strong> — formule samjhein, ratta na maarein<br>
+2. <strong>Rozana practice</strong> — kam az kam 10 questions daily solve karein<br>
+3. <strong>Weakness pe kaam karein</strong> — jo topic mushkil hai us pe zayada waqt dein<br>
+4. <strong>Past papers solve karein</strong> — pattern samajhne ke liye<br>
+5. <strong>Mistakes se seekhein</strong> — galtiyon ko note karein<br>
+6. <strong>Shortcut methods seekhein</strong> — time bachane ke liye<br>
+7. <strong>Group study</strong> — dostoon ke saath discuss karein<br>
+8. <strong>Online resources</strong> — Khan Academy, YouTube tutorials dekhein<br><br>
+<strong>Formula revision:</strong> Rozana subah 10 min sirf formulae revise karein!`;
+        }
+        return `<strong>Parhai Mein Top Karne Ke Tips:</strong><br><br>
+1. <strong>Time Table banayein</strong> — har subject ko time dein<br>
+2. <strong>Pomodoro Technique</strong> — 25 min padho, 5 min break, phir repeat<br>
+3. <strong>Active Recall</strong> — padhne ke baad khud se yaad karein<br>
+4. <strong>Notes banayein</strong> — apne alfaaz mein likhein<br>
+5. <strong>Past Papers</strong> — exam se pehle zaroor solve karein<br>
+6. <strong>Subah padhai</strong> — subah ka dimaag fresh hota hai<br>
+7. <strong>Distractions hataein</strong> — mobile silent, social media band<br>
+8. <strong>Health rakhein</strong> — khaana theek khaayein, nind puri lein<br>
+9. <strong>Revision schedule</strong> — haftey mein ek baar revise karein<br>
+10. <strong>Dua karein</strong> — "Rabbi zidni 'ilma" parhein<br><br>
+<span class="verse">"Allamal-insaana ma lam ya'lam." — Surah Alaq: 5 — Allah ne insaan ko wo sikhaya jo usse naheen aata tha.</span>`;
+    }
+
+    // ===== PROGRAMMING / TECH =====
+    if (q.includes('html') || q.includes('css') || q.includes('javascript') || q.includes('js ') || q.includes('python') || q.includes('coding') || q.includes('programming') || q.includes('code') || q.includes('developer')) {
+        if (q.includes('html')) {
+            return `<strong>HTML Kya Hai?</strong><br><br>
+HTML = HyperText Markup Language. Yeh web pages ka structure banata hai.<br><br>
+<strong>Basic Example:</strong><br>
+&lt;!DOCTYPE html&gt;<br>
+&lt;html&gt;<br>
+&lt;head&gt;<br>
+&nbsp;&nbsp;&lt;title&gt;Meri Pehli Page&lt;/title&gt;<br>
+&lt;/head&gt;<br>
+&lt;body&gt;<br>
+&nbsp;&nbsp;&lt;h1&gt;Assalam o Alaikum&lt;/h1&gt;<br>
+&nbsp;&nbsp;&lt;p&gt;Yeh meri pehli web page hai.&lt;/p&gt;<br>
+&lt;/body&gt;<br>
+&lt;/html&gt;<br><br>
+<strong>Tags:</strong> h1-h6 (headings), p (paragraph), a (link), img (image), div (container), ul/ol (lists), table, form etc.<br><br>
+HTML seekhne ke liye practice karein — chhoti chhoti pages banayein!`;
+        }
+        if (q.includes('css')) {
+            return `<strong>CSS Kya Hai?</strong><br><br>
+CSS = Cascading Style Sheets. Yeh web pages ko sundar banata hai — colors, fonts, layout sab CSS se hota hai.<br><br>
+<strong>Basic Example:</strong><br>
+body {<br>
+&nbsp;&nbsp;background: #0a0e17;<br>
+&nbsp;&nbsp;color: white;<br>
+&nbsp;&nbsp;font-family: Arial;<br>
+}<br>
+h1 {<br>
+&nbsp;&nbsp;color: gold;<br>
+&nbsp;&nbsp;font-size: 2rem;<br>
+}<br><br>
+<strong>Important Concepts:</strong><br>
+• Selectors (class, id, element)<br>
+• Box Model (margin, padding, border)<br>
+• Flexbox aur Grid (layout)<br>
+• Responsive Design (media queries)<br>
+• Animations & Transitions<br><br>
+CSS mein practice zayada zaroori hai — design karte raho!`;
+        }
+        if (q.includes('javascript') || q.includes('js')) {
+            return `<strong>JavaScript Kya Hai?</strong><br><br>
+JavaScript web pages ko interactive banata hai — buttons click, forms validate, animations, games sab JS se hota hai.<br><br>
+<strong>Basic Example:</strong><br>
+let naam = "Hussain Ali";<br>
+console.log("Assalam o Alaikum, " + naam);<br><br>
+function salam(name) {<br>
+&nbsp;&nbsp;return "Salam " + name + "!";<br>
+}<br><br>
+<strong>Topics:</strong><br>
+• Variables (let, const, var)<br>
+• Functions<br>
+• Arrays & Objects<br>
+• DOM Manipulation<br>
+• Events<br>
+• Async/Await, Promises<br>
+• ES6+ Features<br><br>
+JavaScript seekhne ke liye: console mein code likho, projects banao!`;
+        }
+        if (q.includes('python')) {
+            return `<strong>Python Kya Hai?</strong><br><br>
+Python ek easy aur powerful programming language hai — AI, Data Science, Web Development, Automation sab mein use hoti hai.<br><br>
+<strong>Basic Example:</strong><br>
+naam = "Hussain Ali"<br>
+print(f"Assalam o Alaikum, {naam}")<br><br>
+def salam(name):<br>
+&nbsp;&nbsp;return f"Salam {name}!"<br><br>
+<strong>Topics:</strong><br>
+• Variables, Data Types<br>
+• Lists, Dictionaries<br>
+• Loops, Conditions<br>
+• Functions<br>
+• OOP (Classes)<br>
+• Libraries (NumPy, Pandas, Flask, Django)<br><br>
+Python se shuru karna bohat aasan hai!`;
+        }
+        return `<strong>Programming/ Coding:</strong><br><br>
+Programming seekhna bohat behtareen skill hai! Yeh languages seekh sakte hain:<br><br>
+• <strong>HTML/CSS</strong> — Web pages banane ke liye (shuru yahan se karein)<br>
+• <strong>JavaScript</strong> — Interactive websites ke liye<br>
+• <strong>Python</strong> — AI, Data Science, Automation<br>
+• <strong>Java</strong> — Android apps, Enterprise<br>
+• <strong>C++</strong> — Games, System programming<br><br>
+<strong>Tips:</strong><br>
+1. Rozana code likhein<br>
+2. Projects banaayein<br>
+3. YouTube tutorials dekhein<br>
+4. Problems solve karein (LeetCode, HackerRank)<br>
+5. Documentation parhein<br><br>
+Konsi language ke baare mein detail janna hai?`;
+    }
+
+    // ===== GENERAL KNOWLEDGE =====
+    if (q.includes('pakistan') && (q.includes('capital') || q.includes('darul hukumat') || q.includes('dadar'))) {
+        return `Pakistan ki darul hukumat <strong>Islamabad</strong> hai. Yeh 1960 mein banaya gaya tha — Karachi se capital shift hua. Islamabad ek planned city hai, Faisal Mosque, Daman-e-Koh, aur Margalla Hills ke liye mashhoor hai.`;
+    }
+
+    if (q.includes('pakistan') && q.includes('banane') || q.includes('pakistan') && q.includes('paida') || q.includes('pakistan') && q.includes('aazadi') || q.includes('14 august') || q.includes('independence')) {
+        return `Pakistan <strong>14 August 1947</strong> ko aazaad hua. Quaid-e-Azam <strong>Muhammad Ali Jinnah</strong> Pakistan ke founder hain. Allama Iqbal ne khwaab dekha tha. Lahore Resolution 23 March 1947 mein pass hui thi. Pakistan ka matlab "Pak" (pure) + "Stan" (land) — Paak Zameen.`;
+    }
+
+    if (q.includes('duniya') && (q.includes('sabse bada') || q.includes('largest')) && (q.includes('des') || q.includes('country'))) {
+        return `Duniya ka sabse bada mulk area ke hisaab se <strong>Russia</strong> hai — 17.1 million square km. Iske baad Canada, USA, China aate hain. Population ke hisaab se <strong>India</strong> sabse bada hai (1.4 billion+), phir China hai.`;
+    }
+
+    if (q.includes('qaid e azam') || q.includes('quaid') || q.includes('jinnah')) {
+        return `<strong>Quaid-e-Azam Muhammad Ali Jinnah</strong> (25 December 1876 — 11 September 1948) Pakistan ke founder hain. Unko "Baba-e-Qaum" aur "Quaid-e-Azam" ke naam se pukara jaata hai. Woh ek successful lawyer the, All India Muslim League ke president, aur Pakistan Movement ke leader the. Unki mout 11 September 1948 ko hui — sirf 1 saal baad Pakistan ki aazaad.`;
+    }
+
+    if (q.includes('allama iqbal') || q.includes('iqbal')) {
+        return `<strong>Allama Muhammad Iqbal</strong> (9 November 1877 — 21 April 1938) — Poet of the East, Mufakkir-e-Pakistan. Unhone Pakistan ka khwaab dekha. Mashhoor nazm: "Khudi ko kar buland itna ke har taqdeer se pehle, Khuda bande se khud pooche bata teri raza kya hai." Unhone Sare Jahan Se Acha, Tarana-e-Hindi, aur bohat saare shair likhe. Un ki qabar Badshahi Mosque, Lahore ke baahar hai.`;
+    }
+
+    if (q.includes('solar system') || q.includes('suraj') || q.includes('planets') || q.includes('graah') || q.includes('sayara')) {
+        return `<strong>Solar System:</strong><br><br>
+Hamara Solar System ke planets (Suraj ke qareeb se door):<br>
+1. <strong>Mercury</strong> — sabse chhota, Suraj ke sabse qareeb<br>
+2. <strong>Venus</strong> — sabse garam planet<br>
+3. <strong>Earth</strong> — humara ghar, paani wala planet<br>
+4. <strong>Mars</strong> — Lal planet, NASA explore kar raha hai<br>
+5. <strong>Jupiter</strong> — sabse bada planet<br>
+6. <strong>Saturn</strong> — rings wala planet<br>
+7. <strong>Uranus</strong> — side se ghoomta hai<br>
+8. <strong>Neptune</strong> — sabse door planet<br><br>
+Suraj ek star hai — bohut bada aur garam. Solar System mein 8 planets hain (Pluto ab dwarf planet hai).`;
+    }
+
+    // ===== MATH =====
+    if (q.match(/(\d+)\s*[\+\-\*\/\x]\s*(\d+)/)) {
+        try {
+            const expr = q.replace(/[^0-9\+\-\*\/\.\(\)]/g, '');
+            const result = Function('"use strict"; return (' + expr + ')')();
+            return `Jawab: <strong>${expr} = ${result}</strong><br><br>Koi aur sawal poochen!`;
+        } catch(e) {
+            // fallback
+        }
+    }
+
+    // ===== ENGLISH =====
+    if (q.includes('english') && (q.includes('seekh') || q.includes('learn') || q.includes('sikha') || q.includes('kaise') || q.includes('improve') || q.includes('behtar'))) {
+        return `<strong>English Behtar Karne Ke Tips:</strong><br><br>
+1. <strong>Rozana 30 min padhein</strong> — koi bhi English book, newspaper<br>
+2. <strong>Dictionary use karein</strong> — naye lafz yaad karein<br>
+3. <strong>English movies/series</strong> dekhein subtitles ke saath<br>
+4. <strong>Apne aap se English mein baat karein</strong><br>
+5. <strong>Writing practice</strong> — rozana ek paragraph likhein<br>
+6. <strong>Grammar</strong> — Tenses, Parts of Speech seekhein<br>
+7. <strong>Vocabulary</strong> — rozana 5 naye words yaad karein<br>
+8. <strong>English bolne kaconfidence</strong> — galti se mat darron<br><br>
+<strong>Tenses:</strong> Present, Past, Future — har ke 4 types (Simple, Continuous, Perfect, Perfect Continuous) — total 12 tenses hain.`;
+    }
+
+    // ===== TIME / DATE =====
+    if (q.includes('time') || q.includes('waqt') || q.includes('time kya') || q.includes('kitne baje')) {
+        const now = new Date();
+        const time = now.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' });
+        const date = now.toLocaleDateString('en-PK', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        return `Abhi waqt <strong>${time}</strong> hai<br>Tareekh: <strong>${date}</strong>`;
+    }
+
+    // ===== WEATHER (simulated) =====
+    if (q.includes('mausam') || q.includes('weather')) {
+        return `Mausam ke baare mein main exact info naheen de sakta kyunki mere paas live weather API naheen hai. Lekin aap <strong>Google pe "weather [apna shehar]"</strong> search kar sakte hain ya <strong>weather.com</strong> check karein. Hamesha umbrella rakhein — Allah kare acha mausam ho!`;
+    }
+
+    // ===== JOKES / MAZAAK =====
+    if (q.includes('joke') || q.includes('mazak') || q.includes('funny') || q.includes('hanso') || q.includes('hasao')) {
+        const jokes = [
+            `Ustaad: "Beta, tum rozana late kyun aate ho?"<br>Student: "Sir, aap hi toh kehte ho — waqt se pehle acha naheen hota!" 😄`,
+            `Ek aadmi doctor ke paas gaya.<br>Doctor: "Aapko kya ho gaya hai?"<br>Aadmi: "Doctor sahib, jab main khaata hoon toh aankh mein dard hota hai."<br>Doctor: "Aap khaate waqt chamakte cheezein kyun naheen dekhte?" 🤣`,
+            `Teacher: "Tumhare abba kya karte hain?"<br>Baccha: "Jo meri ammi kehti hain!" 😂`,
+            `WiFi password poocha toh dost bola: "Password likh ke mat pooch, seedha connect ho jayega." Main 10 min try karta raha — phir pata chala password hi "matpooch" hai! 😅`
+        ];
+        return jokes[Math.floor(Math.random() * jokes.length)];
+    }
+
+    // ===== LOVE / RELATIONSHIP =====
+    if (q.includes('mohabbat') || q.includes('love') || q.includes('pyar') || q.includes('dil') || q.includes('girlfriend') || q.includes('boyfriend')) {
+        return `Islam mein mohabbat ek behtareen feeling hai lekin <strong>hadon mein</strong> rakhni chahiye:<br><br>
+• <strong>Nikah ke baad</strong> mohabbat behtareen hai — halal aur barkat wali<br>
+• <strong>Ghair mahram se mohabbat</strong> gunaah hai — Allah se darr rakhein<br>
+• <strong>Nikah ki dua</strong> parhein — Allah se behtar jodi maangein<br>
+• <strong>Waqat ka intezar</strong> karein — Allah behtar sochta hai<br><br>
+<span class="verse">"Wa minkulli shai'in khalaqna zaujain la'allakum tadhakkaroon." — Surah Zaariyaat: 49</span><br><br>
+Sabr karein, Allah behtar tareeqa dikhayega!`;
+    }
+
+    // ===== DEPRESSION / SADNESS =====
+    if (q.includes('depres') || q.includes('udaas') || q.includes('sad') || q.includes('dukhi') || q.includes('gham') || q.includes('tension') || q.includes('anxiety') || q.includes('pareshan') || q.includes('mushkil')) {
+        return `Agar aap pareshan ya udaas hain toh yeh baat zaroor parhein:<br><br>
+<strong>Islamic Tips:</strong><br>
+• <strong>Namaz padhein</strong> — specially Tahajjud, Allah se baat karein<br>
+• <strong>Quran parhein</strong> — Surah Rahman, Surah Duha<br>
+• <strong>"Hasbunallahu wa ni'mal wakeel"</strong> — rozana parhein<br>
+• <strong>Sadqa dein</strong> — mushkilein aasaan hoti hain<br>
+• <strong>Shukr karein</strong> — jo cheezein hain un ka shukr<br><br>
+<strong>General Tips:</strong><br>
+• Kisi se baat karein — dost, family, ya counselor<br>
+• Walk karein, exercise karein<br>
+• Screen time kam karein<br>
+• Kuch naya seekhein<br>
+• Subah jaldi uthen<br><br>
+<span class="verse">"La tahzan innallaha ma'ana." — Surah Taubah: 40 — Gham mat khaao, Allah humare saath hai.</span><br><br>Aap akela naheen ho — Allah hamesha saath hai!`;
+    }
+
+    // ===== RAMZAN =====
+    if (q.includes('ramzan') || q.includes('ramadan') || q.includes('ramazan')) {
+        return `<strong>Ramzan-ul-Mubarak:</strong><br><br>
+Ramzan Islam ka sabse barkat wala mahina hai — Quran ka nazool is mein hua.<br><br>
+• <strong>Rozay farz</strong> hain is mahine mein<br>
+• <strong>Taraweeh</strong> padhna Sunnat-e-Muakkadah<br>
+• <strong>Lailat-ul-Qadr</strong> — odd dinon (27, 29, 25) mein dhundhein — 1000 mahino se behter<br>
+• <strong>Iftar se pehle</strong> dua maangein — qabool hoti hai<br>
+• <strong>Sadqa aur Zakat</strong> zayada dein<br>
+• <strong>Quran khatam</strong> karein<br><br>
+<span class="verse">"Shahrur ramazanall-laze unzila feehil-qur'anu hudan lin-naasi wa bayyinaatin minal-huda wal-furqan." — Surah Baqarah: 185</span>`;
+    }
+
+    // ===== EID =====
+    if (q.includes('eid') || q.includes('eed')) {
+        return `<strong>Eid:</strong><br><br>
+Islam mein 2 Eid hain:<br><br>
+<strong>1. Eid-ul-Fitr:</strong><br>
+• Ramzan ke baad aati hai<br>
+• Sadqa-e-Fitr zaroori dein (rozane ki qadr mein)<br>
+• Eid ki namaz open maidan mein padhein<br>
+• Naya kapda pehlein, mithaiyan baantein<br><br>
+<strong>2. Eid-ul-Adha:</strong><br>
+• 10 Zil-Hijjah ko aati hai<br>
+• Qurbani farz (nisab ke mutabiq)<br>
+• 3 din qurbani ki jaati hai (10, 11, 12 Zil-Hijjah)<br>
+• Gosht 3 hisson mein baantein<br><br>
+<span class="verse">"Inna salati wa nusuki wa mahyaya wa mamati lillahi rabbil aalameen." — Surah An'aam: 162</span>`;
+    }
+
+    // ===== TAHIR / GHSAL =====
+    if (q.includes('ghusal') || q.includes('tahir') || q.includes('paak') || q.includes('janabat')) {
+        return `<strong>Ghusal Ka Farz Tariqa:</strong><br><br>
+<strong>Faraiz (Zaroori):</strong><br>
+1. <strong>Khaali pehna</strong> — poora nanga hona farz hai<br>
+2. <strong>Niyyat</strong> — dil se ghusal ki niyyat<br>
+3. <strong>Khaali pe dhoona</strong> — poore jism ko pani dhoona<br>
+4. <strong>Mazaaj</strong> (Farz 2):<br>
+&nbsp;&nbsp;• Khaali pe daakhn (muqarrar jagah pe) pani dhoona<br>
+&nbsp;&nbsp;• Poore jism ko pani daalna<br><br>
+<strong>Sunnat:</strong> Bismillah, haath dhona, najasat dhona, wazu karna, paon dhona, poore jism se baal khinchna (3 baar), badan ko pehle daen phir baen tarf dhoona.<br><br>
+Janabat, maut, nifas, haiz ke baad ghusal farz hai.`;
+    }
+
+    // ===== NIKAH =====
+    if (q.includes('nikah') || q.includes('shaadi') || q.includes('marriage') || q.includes('wedding') || q.includes('vivah')) {
+        return `<strong>Nikah Ki Ahkaam:</strong><br><br>
+• Nikah <strong>Sunnat-e-Muakkadah</strong> hai — Rasoolullah (SAWW) ne farmaya "Jab kisi ke liye capacity ho toh nikah kare."<br>
+• <strong>Mahar (Mahr)</strong> zaroori hai — dulhan ka haq<br>
+• <strong>2 gawah</strong> (sahih musalman) zaroor hain<br>
+• <strong>Khutba-e-Nikah</strong> padhi jaati hai<br>
+• <strong>Wali</strong> (walid ya wali amr) ki ijazat zaroori hai<br>
+• <strong>Rukhsati</strong> baad mein ho sakti hai — nikah karna zaroori<br><br>
+<span class="verse">"Wa ankihu al-ayama minkum was-saliheena min ibadikum wa imaa'ikum." — Surah Noor: 32</span><br><br>
+Nikah half deen hai — Allah barkat ata farmaye!`;
+    }
+
+    // ===== TALAQ =====
+    if (q.includes('talaq') || q.includes('divorce')) {
+        return `<strong>Talaq Ki Ahkaam:</strong><br><br>
+Talaq Islam mein <strong> sabse nafrat wali halal cheez</strong> hai.<br><br>
+• <strong>1 Talaq</strong> — baaz mauqa mein radd ho sakti hai<br>
+• <strong>3 Talaq</strong> — permanent talaq ho jaati hai<br>
+• <strong>Haiz ke dauran</strong> talaq na dein<br>
+• <strong>Ghair haiz mein</strong> talaq dein (ba-intezaari)<br>
+• <strong>Gawah</strong> hona behter hai<br>
+• <strong>Talaq-e-Raje'e</strong> — iddat ke andar wapas bulaya ja sakta hai<br>
+• <strong>Talaq-e-Baain</strong> — naya nikah zaroori hai<br><br>
+<span class="verse">"Inna talaqayni immata fa-immsakun bi-ma'roofin aw sirahunna bi-ihsaan." — Surah Baqarah: 229</span><br><br>
+Allah talaq se bachne ki taweeq deta hai.`;
+    }
+
+    // ===== GHUSL / HADAS =====
+    if (q.includes('masla') || q.includes('maslay') || q.includes('problem') || q.includes('mushkilat')) {
+        return `Mushkilat har zindagi mein aati hain — lekin Islamic tareeqe se hal milta hai:<br><br>
+1. <strong>Namaz</strong> — Allah se rabta<br>
+2. <strong>Tahajjud</strong> — raat ki namaz, mushkilein aasaan hoti hain<br>
+3. <strong>Sadqa</strong> — bala ko talta hai<br>
+4. <strong> Istikhara</strong> — faisla mein madad<br>
+5. <strong>Quran parhna</strong> — dil ko sukoon milti hai<br>
+6. <strong>Sabar</strong> — Allah sabr karne walon ke saath hai<br>
+7. <strong>Wazifa</strong> — "Ya Allah, Ya Raheem" rozana 100 baar<br><br>
+<span class="verse">"Inna ma'al-usri yusra." — Surah Inshirah: 6 — Har mushkil ke saath aasaai hai.</span>`;
+    }
+
+    // ===== ANGELS / FARIISHTAY =====
+    if (q.includes('farishta') || q.includes('angel') || q.includes('fariisht')) {
+        return `<strong>Fariishtay (Angels):</strong><br><br>
+Fariishtay Allah ki makhlooq hain — noor se banaye gaye, na khaate hain na peete hain, na kabhi ghalati karte hain.<br><br>
+<strong>Mashhoor Fariishtay:</strong><br>
+• <strong>Jibreel (AS)</strong> — Wahi laane wala<br>
+• <strong>Mikaeel (AS)</strong> — Rizq ka muhafiz<br>
+• <strong>Israfeel (AS)</strong> — Sur phonkne wala (Qayamat)<br>
+• <strong>Azraeel (AS)</strong> — Rooh qabz karne wala<br>
+• <strong>Ridwan (AS)</strong> — Jannat ka muhafiz<br>
+• <strong>Malik (AS)</strong> — Jahannam ka muhafiz<br>
+• <strong>Kiraman Kaatibeen</strong> — Har insaan ke baen baen amal likhne wale 2 farishte<br><br>
+Har insaan par 2 farishte lagaye gaye hain jo har amal likhte hain.`;
+    }
+
+    // ===== PROPHETS / AMBIYA =====
+    if (q.includes('nabi') || q.includes('prophet') || q.includes('ambiya') || q.includes('rasool')) {
+        return `<strong>Islam Mein Nabi/Ambiya:</strong><br><br>
+Allah Ta'ala ne bohat se Ambiya (AS) bheje — kul <strong>1,24,000</strong> (riwayat ke mutabiq), 315 Rasool hain.<br><br>
+<strong>Khamsat-ul-Mursaleen (5 Baazeegar Nabi):</strong><br>
+1. <strong>Nooh (AS)</strong> — 950 saal da'wat di<br>
+2. <strong>Ibrahim (AS)</strong> — Khalilullah, Kaaba banaya<br>
+3. <strong>Musa (AS)</strong> — Kalimullah, Taurat aaya<br>
+4. <strong>Isa (AS)</strong> — Roohullah, Injeel aaya<br>
+5. <strong>Muhammad (SAWW)</strong> — Khatam-un-Nabiyeen, Quran aaya<br><br>
+<span class="verse">"Wa ma arsalnaka illa rahmatan lil-aalameen." — Surah Ambiya: 107 — Tumhe sirf aalameen ke liye rehmat bana kar bheja.</span>`;
+    }
+
+    // ===== MUHAMMAD (SAWW) =====
+    if (q.includes('muhammad') || q.includes('saww') || q.includes('nabi karim') || q.includes('rasool allah') || q.includes('paigambar') || q.includes('hazrat muhammad')) {
+        return `<strong>Hazrat Muhammad (SAWW):</strong><br><br>
+• <strong>Naam:</strong> Muhammad, Ahmad, Mustafa, Ta Ha, Yaseen<br>
+• <strong>Wilaadat:</strong> 12 Rabi-ul-Awal, 571 CE, Makkah<br>
+• <strong>Wisaal:</strong> 12 Rabi-ul-Awal, 632 CE, Madinah<br>
+• <strong>Umr:</strong> 63 saal<br>
+• <strong>Qabristan:</strong> Masjid-e-Nabawi, Madinah<br>
+• <strong>Ummul-Mu'mineen:</strong> 11 (Hazrat Khadija SA sabse pehli)<br>
+• <strong>Sahaba:</strong> 1,24,000+<br>
+• <strong>Miracles:</strong> Quran, Meraj, Moon Split, bohat saare<br><br>
+Rasoolullah (SAWW) insan ki tarah duniya mein aaye — khaate, peete, bistar par sote — lekin woh Allah ke najdest banday the.<br><br>
+<span class="verse">"Innaka la'alaa khuluqin azeem." — Surah Qalam: 4 — Tum bohat behtareen khulaq wale hain.</span>`;
+    }
+
+    // ===== HINDI / URDU MAAFI =====
+    if (q.includes('maaf') && q.includes('karo') || q.includes('sorry') || q.includes('galti')) {
+        return `Koi baat naheen — Allah Ta'ala bhi maaf karne wala hai, hum bhi maaf kar dein. <span class="verse">"Wal-kazimeenal-ghaiza wal-aafeena 'anin-naas." — Surah Aal-e-Imran: 134 — Jo gussa control karte hain aur logon ko maaf karte hain.</span>`;
+    }
+
+    // ===== KHUSHI =====
+    if (q.includes('khush') || q.includes('happy') || q.includes('mubarak') || q.includes('congratulat')) {
+        return `Mubarak ho! Khushi ka waqt bohat behtareen hai. <span class="verse">"Alhamdu lillahil-laze bi-ni'matihi tatimmus-saalihaat." — Yeh lafz parhein khushi mein.</span> Allah aapki khushi mein mazeed barqat de, Aameen!`;
+    }
+
+    // ===== KALMA =====
+    if (q.includes('kalma') || q.includes('kalimah') || q.includes('kalmay')) {
+        return `<strong>6 Kalmaat:</strong><br><br>
+<strong>1. Kalma Tayyab:</strong><br>
+<span class="verse">La ilaha illallahu Muhammadur Rasoolullah</span><br><br>
+<strong>2. Kalma Shahadat:</strong><br>
+<span class="verse">Ash-hadu alla ilaha illallahu wahdahu la sharika lahu wa ash-hadu anna Muhammadan abduhu wa rasooluh</span><br><br>
+<strong>3. Kalma Tamjeed:</strong><br>
+<span class="verse">Subhanallahi wal hamdu lillahi wa la ilaha illallahu wallahu akbar. Wa la hawla wa la quwwata illa billahil-aliyyil-azeem</span><br><br>
+<strong>4. Kalma Tawheed:</strong><br>
+<span class="verse">La ilaha illallahu wahdahu la sharika lahu, lahul mulku wa lahul hamdu yuhyi wa yumitu wa huwa hayyun la yamutu abadan abada. Zul-jalali wal-ikram. Bi-yadihil-khayru wa huwa 'ala kulli shai-in qadeer</span><br><br>
+<strong>5. Kalma Astaghfar:</strong><br>
+<span class="verse">Astaghfirullaha rabbi min kulli dhambin adhnabtuhu amadan aw khat'an sirran aw alaniyatan</span><br><br>
+<strong>6. Kalma Radde-Kufr:</strong><br>
+<span class="verse">Allahumma inni a'oodhu bika min an ushrika bika shai'an wa ana a'lamu wa astaghfiruka lima la a'lamu tubtu anhu wa tabarrartu minal-kufri wash-shirki wal-kidhbi wal-gheebati wal-bid'ati wan-namimati wal-fawaahishi wal-buhtani wal-ma'aasi kulliha wa aslamtu wa aqulu la ilaha illallahu Muhammadur Rasoolullah</span>`;
+    }
+
+    // ===== DEFAULT / FALLBACK =====
+    const defaults = [
+        `Yeh sawal bohat acha hai! Lekin main is ka detailed jawab abhi naheen de sakta. Aap is ko thora detail mein poochein — jaise Islamic, food, study, ya general knowledge — main zaroor madad karunga!`,
+        `Main ne samjha lekin is baare mein aur detail chahiye. Kya aap thora aur specify kar sakte hain? Main AEYSA hoon — Islamic knowledge, food recipes, study tips, aur bohat kuch jaanta hoon!`,
+        `Bilkul poochen! Lekin is sawal ko thora aur clear kar dein — main aapko behtareen jawab dunga InshaAllah. Maslan: "Namaz ka tarika", "Biryani recipe", "Maths tips" — aise poochein!`,
+        `Acha sawal hai! Main isay samajh gaya lekin detail chahiye. Woh karein ke sawal ko thora specific kar dein taake main aapko sahi aur mukammal jawab de sakun.`
+    ];
+    return defaults[Math.floor(Math.random() * defaults.length)];
+}
+</script>
+</body>
+</html>
